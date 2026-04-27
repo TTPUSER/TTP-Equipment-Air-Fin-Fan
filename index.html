@@ -1,716 +1,557 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Equipment Spare Parts Lookup</title>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #0a0d12;
-      --surface: #111620;
-      --surface2: #181f2e;
-      --border: #1e2a3d;
-      --accent: #f59e0b;
-      --accent2: #3b82f6;
-      --accent3: #10b981;
-      --red: #ef4444;
-      --text: #e2e8f0;
-      --text-muted: #64748b;
-      --text-dim: #94a3b8;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Fin Fan — Equipment Database</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --orange: #e8591a;
+    --pink: #e91e8c;
+    --yellow: #f5c400;
+    --blue: #0071e3;
+    --surface: #ffffff;
+    --text: #1d1d1f;
+    --text-2: #6e6e73;
+    --text-3: #aeaeb2;
+    --border: rgba(0,0,0,0.09);
+    --radius: 20px;
+    --radius-sm: 14px;
+    --font: 'Inter', -apple-system, sans-serif;
+    --shadow: 0 2px 20px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.1);
+  }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'IBM Plex Sans Thai', 'IBM Plex Mono', sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    /* Grid background */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(245,158,11,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(245,158,11,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events: none;
-      z-index: 0;
-    }
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(242,242,247,0.88);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px; height: 52px;
+    display: flex; align-items: center;
+  }
+  .nav-inner {
+    max-width: 960px; margin: 0 auto; width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-size: 16px; font-weight: 700;
+    letter-spacing: -0.4px; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange), var(--pink));
+  }
+  .nav-tag {
+    font-size: 12px; font-weight: 500; color: var(--text-2);
+    background: rgba(0,0,0,0.06); padding: 3px 10px;
+    border-radius: 20px;
+  }
 
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 40px 20px 80px;
-    }
+  /* ── HERO ── */
+  .hero {
+    max-width: 960px; margin: 0 auto;
+    padding: 60px 24px 32px;
+    text-align: center;
+    animation: up .55s cubic-bezier(.4,0,.2,1) both;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--orange);
+    background: rgba(232,89,26,.1); padding: 5px 14px;
+    border-radius: 20px; margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(38px,6vw,62px); font-weight: 800;
+    letter-spacing: -0.035em; line-height: 1.05;
+    color: var(--text); margin-bottom: 14px;
+  }
+  .hero h1 span { color: var(--orange); }
+  .hero p {
+    font-size: 18px; font-weight: 400; color: var(--text-2);
+    max-width: 480px; margin: 0 auto 36px; line-height: 1.55;
+  }
 
-    /* Header */
-    header {
-      text-align: center;
-      margin-bottom: 52px;
-    }
+  /* ── SEARCH ── */
+  .search-wrap {
+    max-width: 620px; margin: 0 auto; padding: 0 24px;
+    animation: up .55s cubic-bezier(.4,0,.2,1) .08s both;
+  }
+  .search-box {
+    position: relative; margin-bottom: 14px;
+  }
+  .s-icon {
+    position: absolute; left: 18px; top: 50%;
+    transform: translateY(-50%); color: var(--text-3);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%; padding: 16px 50px 16px 50px;
+    font-size: 16px; font-family: var(--font); font-weight: 400;
+    background: var(--surface); border: 2px solid transparent;
+    border-radius: var(--radius); outline: none; color: var(--text);
+    box-shadow: var(--shadow); transition: border .18s, box-shadow .18s;
+    letter-spacing: -.01em;
+  }
+  .search-input::placeholder { color: var(--text-3); }
+  .search-input:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 4px rgba(232,89,26,.12), var(--shadow);
+  }
+  .clear-btn {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    background: var(--text-3); border: none; cursor: pointer;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .clear-btn:hover { background: var(--text-2); }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(245,158,11,0.1);
-      border: 1px solid rgba(245,158,11,0.3);
-      color: var(--accent);
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      padding: 6px 16px;
-      border-radius: 2px;
-      margin-bottom: 24px;
-    }
+  /* ── AUTOCOMPLETE ── */
+  .ac-list {
+    position: absolute; top: calc(100% + 8px); left:0; right:0;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
+    max-height: 260px; overflow-y: auto; z-index: 50; display: none;
+  }
+  .ac-list.show { display: block; animation: drop .13s ease; }
+  .ac-item {
+    padding: 10px 18px; font-size: 14px; font-weight: 500;
+    color: var(--text); cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    transition: background .1s;
+  }
+  .ac-item::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--orange); opacity: .5; flex-shrink: 0;
+  }
+  .ac-item:hover, .ac-item.active { background: rgba(232,89,26,.08); color: var(--orange); }
 
-    .badge::before {
-      content: '';
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      animation: pulse 2s infinite;
-    }
+  /* ── SEGMENT TOGGLE ── */
+  .toggle {
+    display: flex; background: rgba(0,0,0,0.07); border-radius: 14px;
+    padding: 3px; gap: 2px; width: fit-content; margin: 0 auto;
+  }
+  .tog-btn {
+    padding: 8px 22px; border: none; border-radius: 11px;
+    font-size: 14px; font-family: var(--font); font-weight: 600;
+    cursor: pointer; color: var(--text-2); background: transparent;
+    transition: all .2s; white-space: nowrap; letter-spacing: -.01em;
+  }
+  .tog-btn.active {
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 1px 8px rgba(0,0,0,.1);
+  }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
+  /* ── STATS ── */
+  .stats {
+    max-width: 960px; margin: 20px auto 0; padding: 0 24px;
+    display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+    animation: up .55s cubic-bezier(.4,0,.2,1) .14s both;
+  }
+  .stat {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--text-3); font-weight: 500;
+  }
+  .stat strong { color: var(--text-2); font-weight: 700; }
 
-    h1 {
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(28px, 5vw, 48px);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -1px;
-      color: #fff;
-    }
+  /* ── CONTENT ── */
+  .content {
+    max-width: 960px; margin: 32px auto 80px; padding: 0 24px;
+  }
 
-    h1 span {
-      color: var(--accent);
-    }
+  /* ── INITIAL STATE ── */
+  .state-box {
+    text-align: center; padding: 72px 24px;
+    animation: up .4s cubic-bezier(.4,0,.2,1) .2s both;
+  }
+  .state-icon {
+    width: 80px; height: 80px; border-radius: 22px;
+    background: var(--surface); box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 22px; font-size: 32px;
+  }
+  .state-title { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px; }
+  .state-desc { font-size: 15px; color: var(--text-2); max-width: 300px; margin: 0 auto; line-height: 1.5; }
 
-    .subtitle {
-      margin-top: 12px;
-      color: var(--text-muted);
-      font-size: 14px;
-      letter-spacing: 0.5px;
-    }
+  /* ── RESULT CARD ── */
+  .result-card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg); overflow: hidden;
+    border: 1px solid var(--border);
+    animation: up .3s cubic-bezier(.4,0,.2,1) both;
+  }
 
-    /* Search panel */
-    .search-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 32px;
-      margin-bottom: 32px;
-      position: relative;
-      overflow: hidden;
-    }
+  /* CARD HEADER with colored top stripe */
+  .card-header {
+    padding: 28px 28px 24px;
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .card-header::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--orange), var(--pink), var(--yellow));
+  }
+  .card-header-row {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  }
+  .equip-id {
+    font-size: 38px; font-weight: 800; letter-spacing: -.04em;
+    line-height: 1; color: var(--text);
+  }
+  .mode-pill {
+    font-size: 12px; font-weight: 700; padding: 6px 14px;
+    border-radius: 20px; flex-shrink: 0; margin-top: 4px;
+    letter-spacing: .03em; text-transform: uppercase;
+  }
+  .mode-pill.tension { background: rgba(232,89,26,.12); color: var(--orange); }
+  .mode-pill.spare { background: rgba(233,30,140,.12); color: var(--pink); }
 
-    .search-panel::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
-    }
+  /* ── TENSION HZ DISPLAY ── */
+  .hz-grid {
+    padding: 28px; display: grid;
+    grid-template-columns: 1fr 40px 1fr; gap: 16px; align-items: center;
+  }
+  .hz-card {
+    border-radius: var(--radius-sm); padding: 22px 20px; text-align: center; border: 1.5px solid var(--border);
+  }
+  .hz-card.used { background: rgba(0,0,0,.02); }
+  .hz-card.new { background: linear-gradient(135deg, rgba(232,89,26,.06), rgba(233,30,140,.06)); border-color: rgba(232,89,26,.2); }
+  .hz-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-3); margin-bottom: 10px;
+  }
+  .hz-num {
+    font-size: 52px; font-weight: 800; letter-spacing: -.045em; line-height: 1;
+    color: var(--text);
+  }
+  .hz-num.orange { color: var(--orange); }
+  .hz-unit { font-size: 13px; font-weight: 600; color: var(--text-2); margin-top: 6px; }
+  .hz-arrow { display: flex; align-items: center; justify-content: center; color: var(--text-3); }
 
-    .field-label {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
+  /* ── INFO GRID (spare parts) ── */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .info-section-head {
+    grid-column: 1/-1; padding: 12px 28px 10px;
+    background: var(--bg); border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ish-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .ish-label {
+    font-size: 11px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--text-2);
+  }
+  .info-cell {
+    padding: 18px 28px; transition: background .12s;
+    border-top: 1px solid var(--border);
+  }
+  .info-cell:hover { background: rgba(0,0,0,.02); }
+  .info-cell.full { grid-column: 1/-1; }
+  .i-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--text-3); margin-bottom: 5px;
+  }
+  .i-val { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.4; }
+  .i-val.na { color: var(--text-3); font-weight: 400; font-style: italic; }
+  .i-code {
+    display: inline-block; margin-top: 5px;
+    font-family: 'SF Mono','Fira Code',monospace; font-size: 12px; font-weight: 400;
+    background: rgba(0,0,0,.05); padding: 3px 8px; border-radius: 6px;
+    color: var(--text-2);
+  }
 
-    .input-wrapper {
-      position: relative;
-      margin-bottom: 24px;
-    }
+  /* ── GEAR CARD ── */
+  .gear-center { padding: 48px 28px; text-align: center; }
+  .gear-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,0,0,.05); padding: 10px 20px;
+    border-radius: 20px; font-size: 15px; font-weight: 600;
+    color: var(--text-2); margin-bottom: 12px;
+  }
+  .gear-sub { font-size: 14px; color: var(--text-3); }
 
-    .search-input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 16px;
-      padding: 14px 48px 14px 16px;
-      border-radius: 3px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
+  /* ── BELT ROW (inside tension card) ── */
+  .belt-row {
+    padding: 18px 28px; border-top: 1px solid var(--border);
+    background: rgba(0,0,0,.015);
+  }
+  .belt-row .i-label { margin-bottom: 4px; }
 
-    .search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(245,158,11,0.1);
-    }
+  /* ── ANIMATIONS ── */
+  @keyframes up { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes drop { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
 
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
+  /* ── SCROLLBAR ── */
+  .ac-list::-webkit-scrollbar { width:5px; }
+  .ac-list::-webkit-scrollbar-thumb { background:rgba(0,0,0,.1); border-radius:3px; }
 
-    /* Autocomplete */
-    .autocomplete-list {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0; right: 0;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      max-height: 240px;
-      overflow-y: auto;
-      z-index: 100;
-      display: none;
-    }
-
-    .autocomplete-list.show { display: block; }
-
-    .autocomplete-item {
-      padding: 10px 16px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 14px;
-      cursor: pointer;
-      color: var(--text-dim);
-      transition: background 0.15s, color 0.15s;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-
-    .autocomplete-item:hover,
-    .autocomplete-item.active {
-      background: rgba(245,158,11,0.1);
-      color: var(--accent);
-    }
-
-    .autocomplete-item:last-child { border-bottom: none; }
-
-    /* Mode selector */
-    .mode-selector {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .mode-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-family: 'Syne', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      padding: 14px 20px;
-      border-radius: 3px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: all 0.2s;
-    }
-
-    .mode-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .mode-btn.active {
-      background: rgba(245,158,11,0.1);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .mode-btn .icon {
-      font-size: 18px;
-    }
-
-    /* Result panel */
-    .result-panel {
-      display: none;
-      animation: fadeUp 0.3s ease;
-    }
-
-    .result-panel.show { display: block; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Equipment name banner */
-    .equip-banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      padding: 20px 24px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .equip-banner .equip-id {
-      font-family: 'Syne', sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: -0.5px;
-    }
-
-    .equip-banner .equip-label {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    /* Data cards */
-    .data-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-
-    .card-header {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-header .dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-    }
-
-    .dot-amber { background: var(--accent); }
-    .dot-blue { background: var(--accent2); }
-    .dot-green { background: var(--accent3); }
-    .dot-red { background: var(--red); }
-    .dot-purple { background: #8b5cf6; }
-
-    /* Tension display */
-    .tension-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1px;
-      background: var(--border);
-    }
-
-    .tension-cell {
-      background: var(--surface);
-      padding: 24px 20px;
-    }
-
-    .tension-type {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .tension-range {
-      font-family: 'Syne', sans-serif;
-      font-size: 36px;
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: -1px;
-      line-height: 1;
-    }
-
-    .tension-range .unit {
-      font-size: 16px;
-      font-weight: 400;
-      color: var(--text-muted);
-      margin-left: 4px;
-    }
-
-    .tension-sub {
-      margin-top: 10px;
-      display: flex;
-      gap: 16px;
-    }
-
-    .tension-minmax {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .minmax-label {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 10px;
-      color: var(--text-muted);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .minmax-value {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    .min-val { color: var(--accent2); }
-    .max-val { color: var(--accent); }
-
-    .na-text {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 20px;
-      color: var(--text-muted);
-    }
-
-    /* Spare parts rows */
-    .part-row {
-      display: grid;
-      grid-template-columns: 180px 1fr auto;
-      align-items: start;
-      gap: 16px;
-      padding: 16px 20px;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-
-    .part-row:last-child { border-bottom: none; }
-
-    .part-name {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      padding-top: 2px;
-    }
-
-    .part-model {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 14px;
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .material-code {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      color: var(--accent3);
-      background: rgba(16,185,129,0.08);
-      border: 1px solid rgba(16,185,129,0.2);
-      padding: 4px 10px;
-      border-radius: 2px;
-      white-space: nowrap;
-      text-align: right;
-    }
-
-    .not-found {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      color: var(--red);
-      background: rgba(239,68,68,0.08);
-      border: 1px solid rgba(239,68,68,0.2);
-      padding: 4px 10px;
-      border-radius: 2px;
-      white-space: nowrap;
-    }
-
-    /* No result */
-    .no-result {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--red);
-      padding: 24px;
-      text-align: center;
-    }
-
-    .no-result .nr-icon { font-size: 32px; margin-bottom: 8px; }
-    .no-result .nr-title {
-      font-family: 'Syne', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 6px;
-    }
-
-    .no-result .nr-sub {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    /* Scrollbar */
-    .autocomplete-list::-webkit-scrollbar { width: 4px; }
-    .autocomplete-list::-webkit-scrollbar-track { background: transparent; }
-    .autocomplete-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-    /* Footer */
-    footer {
-      text-align: center;
-      margin-top: 60px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 1px;
-    }
-
-    @media (max-width: 600px) {
-      .tension-grid { grid-template-columns: 1fr; }
-      .part-row { grid-template-columns: 1fr; gap: 6px; }
-      .part-row .material-code, .part-row .not-found { width: fit-content; }
-      .mode-selector { grid-template-columns: 1fr; }
-    }
-  </style>
+  @media(max-width:600px){
+    nav { padding:0 16px; }
+    .hero { padding:40px 16px 24px; }
+    .search-wrap { padding:0 16px; }
+    .content { padding:0 16px; margin-top:20px; }
+    .stats { padding:0 16px; }
+    .hz-grid { grid-template-columns:1fr; padding:20px; }
+    .hz-arrow { display:none; }
+    .info-grid { grid-template-columns:1fr; }
+    .card-header { padding:20px; }
+    .info-cell { padding:14px 20px; }
+    .info-section-head { padding:10px 20px; }
+    .belt-row { padding:14px 20px; }
+    .gear-center { padding:36px 20px; }
+  }
+</style>
 </head>
 <body>
-<div class="container">
 
-  <header>
-    <div class="badge">Plant 2 · Maintenance System</div>
-    <h1>Equipment <span>Parts</span><br>Lookup</h1>
-    <p class="subtitle">Tension Belt / Spare Parts Database 2024</p>
-  </header>
-
-  <div class="search-panel">
-    <div class="field-label">Equipment ID</div>
-    <div class="input-wrapper">
-      <input
-        type="text"
-        class="search-input"
-        id="equipInput"
-        placeholder="e.g. 2A-101A, 3A-3301B, 4A-4001C"
-        autocomplete="off"
-      />
-      <div class="autocomplete-list" id="autocompleteList"></div>
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="nav-dot"></div>
+      Air Fin Fan
     </div>
-
-    <div class="field-label">Select Information Type</div>
-    <div class="mode-selector">
-      <button class="mode-btn active" id="btnTension" onclick="setMode('tension')">
-        <span class="icon">⚡</span> Tension Belt
-      </button>
-      <button class="mode-btn" id="btnSpare" onclick="setMode('spare')">
-        <span class="icon">🔧</span> Spare Parts
-      </button>
-    </div>
+    <span class="nav-tag">TTP Equipment Database</span>
   </div>
+</nav>
 
-  <div class="result-panel" id="resultPanel"></div>
+<section class="hero">
+  <div class="hero-tag">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    Spare Parts & Maintenance
+  </div>
+  <h1>Equipment<br><span>Lookup</span></h1>
+  <p>ค้นหาข้อมูล Tension Belt และอะไหล่สำรอง สำหรับ Air Fin Fan ทั้ง 216 รายการ</p>
+</section>
 
-  <footer>SPARE PART DATABASE v2024 · FOR AUTHORIZED USE ONLY</footer>
+<div class="search-wrap">
+  <div class="search-box">
+    <svg class="s-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="ค้นหา Equipment ID เช่น 2A-101A" autocomplete="off" spellcheck="false"/>
+    <button class="clear-btn" id="clearBtn" title="Clear">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 1l8 8M9 1L1 9" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <div class="ac-list" id="acList"></div>
+  </div>
+  <div class="toggle">
+    <button class="tog-btn active" id="btnT" onclick="setMode('tension')">⚡ Tension Belt</button>
+    <button class="tog-btn" id="btnS" onclick="setMode('spare')">🔧 Spare Parts</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><strong>216</strong> Equipment Units</div>
+  <div class="stat" style="color:#aeaeb2">·</div>
+  <div class="stat"><strong>2A · 3A · 4A</strong> Areas</div>
+  <div class="stat" style="color:#aeaeb2">·</div>
+  <div class="stat">Updated <strong>2024</strong></div>
+</div>
+
+<div class="content" id="contentArea">
+  <div class="state-box" id="initState">
+    <div class="state-icon">🔍</div>
+    <div class="state-title">พิมพ์เพื่อเริ่มค้นหา</div>
+    <div class="state-desc">ใส่ Equipment ID เช่น 2A-101A, 3A-3301B หรือ 4A-4001C</div>
+  </div>
+  <div id="resultArea"></div>
 </div>
 
 <script>
 const DATA = [{"equipment":"2A-101A","used_belt_range":"34-36","new_belt_range":"39-41","used_belt_min":"34","used_belt_max":"36","new_belt_min":"39","new_belt_max":"41","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/48mm","pulley_fan_model":"14MX-168S-37 / 4030/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-101B","used_belt_range":"34-36","new_belt_range":"39-41","used_belt_min":"34","used_belt_max":"36","new_belt_min":"39","new_belt_max":"41","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/48mm","pulley_fan_model":"14MX-168S-37 / 4030/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-102A","used_belt_range":null,"new_belt_range":"19-20","used_belt_min":null,"used_belt_max":null,"new_belt_min":"19","new_belt_max":"20","belt_model":"3RB x 128","belt_material_code":"474-10-045P","pulley_motor_model":"3BQ6.6 / 42mm","pulley_fan_model":"3BQ30.0 / 2 3/4''","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-102B","used_belt_range":null,"new_belt_range":"19-20","used_belt_min":null,"used_belt_max":null,"new_belt_min":"19","new_belt_max":"20","belt_model":"3RB x 128","belt_material_code":"474-10-045P","pulley_motor_model":"3BQ6.6 / 42mm","pulley_fan_model":"3BQ30.0 / 2 3/4''","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-103A","used_belt_range":null,"new_belt_range":"20-24","used_belt_min":null,"used_belt_max":null,"new_belt_min":"20","new_belt_max":"24","belt_model":"3RB x 128","belt_material_code":"474-10-045P","pulley_motor_model":"3BQ6.6 / 42mm","pulley_fan_model":"3BQ30.0 / 2 3/4''","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-103B","used_belt_range":null,"new_belt_range":"20-24","used_belt_min":null,"used_belt_max":null,"new_belt_min":"20","new_belt_max":"24","belt_model":"3RB x 128","belt_material_code":"474-10-045P","pulley_motor_model":"3BQ6.6 / 42mm","pulley_fan_model":"3BQ30.0 / 2 3/4''","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-104A","used_belt_range":"50-53","new_belt_range":"59-62","used_belt_min":"50","used_belt_max":"53","new_belt_min":"59","new_belt_max":"62","belt_model":"8MGT-2600-21","belt_material_code":null,"pulley_motor_model":"8MX-42S-21 / 2012/42mm","pulley_fan_model":"8MX-180S-21 / 3020/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-104B","used_belt_range":"50-53","new_belt_range":"59-62","used_belt_min":"50","used_belt_max":"53","new_belt_min":"59","new_belt_max":"62","belt_model":"8MGT-2600-21","belt_material_code":null,"pulley_motor_model":"8MX-42S-21 / 2012/42mm","pulley_fan_model":"8MX-180S-21 / 3020/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-201A","used_belt_range":"50-53","new_belt_range":"58-61","used_belt_min":"50","used_belt_max":"53","new_belt_min":"58","new_belt_max":"61","belt_model":"8MGT-2600-36","belt_material_code":null,"pulley_motor_model":"8MX-42S-36 / 2012/48mm","pulley_fan_model":"8MX-180S-36 / 3020/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-201B","used_belt_range":"50-53","new_belt_range":"58-61","used_belt_min":"50","used_belt_max":"53","new_belt_min":"58","new_belt_max":"61","belt_model":"8MGT-2600-36","belt_material_code":null,"pulley_motor_model":"8MX-42S-36 / 2012/48mm","pulley_fan_model":"8MX-180S-36 / 3020/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-202A","used_belt_range":"39-41","new_belt_range":"45-48","used_belt_min":"39","used_belt_max":"41","new_belt_min":"45","new_belt_max":"48","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-202B","used_belt_range":"39-41","new_belt_range":"45-48","used_belt_min":"39","used_belt_max":"41","new_belt_min":"45","new_belt_max":"48","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-202C","used_belt_range":"39-41","new_belt_range":"45-48","used_belt_min":"39","used_belt_max":"41","new_belt_min":"45","new_belt_max":"48","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-202D","used_belt_range":"39-41","new_belt_range":"45-48","used_belt_min":"39","used_belt_max":"41","new_belt_min":"45","new_belt_max":"48","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-203A","used_belt_range":"54-57","new_belt_range":"63-66","used_belt_min":"54","used_belt_max":"57","new_belt_min":"63","new_belt_max":"66","belt_model":"8MGT-2400-21","belt_material_code":null,"pulley_motor_model":"8MX-50S-21 / 2012/42mm","pulley_fan_model":"8MX-180S-21 / 3020/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-203B","used_belt_range":"54-57","new_belt_range":"63-66","used_belt_min":"54","used_belt_max":"57","new_belt_min":"63","new_belt_max":"66","belt_model":"8MGT-2400-21","belt_material_code":null,"pulley_motor_model":"8MX-50S-21 / 2012/42mm","pulley_fan_model":"8MX-180S-21 / 3020/2.75\"","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-301A","used_belt_range":null,"new_belt_range":"20-22","used_belt_min":null,"used_belt_max":null,"new_belt_min":"20","new_belt_max":"22","belt_model":"3360-14M-115 HTD","belt_material_code":"474-10-035P","pulley_motor_model":"P32 14MGT 115 / 55mm","pulley_fan_model":"P168 14MGT 115 / 2 3/4''","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-301B","used_belt_range":null,"new_belt_range":"20-22","used_belt_min":null,"used_belt_max":null,"new_belt_min":"20","new_belt_max":"22","belt_model":"3360-14M-115 HTD","belt_material_code":"474-10-035P","pulley_motor_model":"P32 14MGT 115 / 55mm","pulley_fan_model":"P168 14MGT 115 / 2 3/4''","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-302A","used_belt_range":null,"new_belt_range":"20-22","used_belt_min":null,"used_belt_max":null,"new_belt_min":"20","new_belt_max":"22","belt_model":"3RBP x 158","belt_material_code":"474-10-055P","pulley_motor_model":"3BQ7.0 / 42mm","pulley_fan_model":"3BQ38.0 / 2 3/4''","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-302B","used_belt_range":null,"new_belt_range":"20-22","used_belt_min":null,"used_belt_max":null,"new_belt_min":"20","new_belt_max":"22","belt_model":"3RBP x 158","belt_material_code":"474-10-055P","pulley_motor_model":"3BQ7.0 / 42mm","pulley_fan_model":"3BQ38.0 / 2 3/4''","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-1101-1","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"2A-1101-2","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"2A-1101-3","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"2A-1101-4","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"2A-1801A","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"SPB 3000","belt_material_code":null,"pulley_motor_model":"SPB 125-5 / 2012/55mm","pulley_fan_model":"SPB 630-5 / 4040/70mm","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-1801B","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"SPB 3000","belt_material_code":null,"pulley_motor_model":"SPB 125-5 / 2012/55mm","pulley_fan_model":"SPB 630-5 / 4040/70mm","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"2A-2401A","used_belt_range":null,"new_belt_range":"28","used_belt_min":null,"used_belt_max":null,"new_belt_min":"28","new_belt_max":"28","belt_model":"SPB 3350","belt_material_code":"474-10-056P","pulley_motor_model":"PBT 212 SPB-2 / 3020/48mm","pulley_fan_model":"PBT 800 SPB-2 / 3025/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-2401B","used_belt_range":null,"new_belt_range":"28","used_belt_min":null,"used_belt_max":null,"new_belt_min":"28","new_belt_max":"28","belt_model":"SPB 3350","belt_material_code":"474-10-056P","pulley_motor_model":"PBT 212 SPB-2 / 3020/48mm","pulley_fan_model":"PBT 800 SPB-2 / 3025/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-2402A","used_belt_range":"39-41","new_belt_range":"46-48","used_belt_min":"39","used_belt_max":"41","new_belt_min":"46","new_belt_max":"48","belt_model":"14MGT-3360-20","belt_material_code":null,"pulley_motor_model":"14MX-48S-20 / 3020/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-2402B","used_belt_range":"39-41","new_belt_range":"46-48","used_belt_min":"39","used_belt_max":"41","new_belt_min":"46","new_belt_max":"48","belt_model":"14MGT-3360-20","belt_material_code":null,"pulley_motor_model":"14MX-48S-20 / 3020/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-2801A","used_belt_range":null,"new_belt_range":"32-35","used_belt_min":null,"used_belt_max":null,"new_belt_min":"32","new_belt_max":"35","belt_model":" (3) 3VBD900","belt_material_code":"474-30-014L, 474-30-015L","pulley_motor_model":"3-3V-160/2012/41mm","pulley_fan_model":null,"bearing_top_model":"BEARING, DODGE, P/N. ISN-SCM-111","bearing_top_code":"474-30-0121L, 474-30-012L","bearing_bottom_model":"BEARING, DODGE, P/N. ISN-SCM-111","bearing_bottom_code":"474-30-0121L, 474-30-012L"},{"equipment":"2A-2801B","used_belt_range":null,"new_belt_range":"32-35","used_belt_min":null,"used_belt_max":null,"new_belt_min":"32","new_belt_max":"35","belt_model":" (3) 3VBD900","belt_material_code":"474-30-014L, 474-30-015L","pulley_motor_model":"3-3V-160/2012/41mm","pulley_fan_model":null,"bearing_top_model":"BEARING, DODGE, P/N. ISN-SCM-111","bearing_top_code":"474-30-0121L, 474-30-012L","bearing_bottom_model":"BEARING, DODGE, P/N. ISN-SCM-111","bearing_bottom_code":"474-30-0121L, 474-30-012L"},{"equipment":"2A-2802A","used_belt_range":"49-52","new_belt_range":"58-60","used_belt_min":"49","used_belt_max":"52","new_belt_min":"58","new_belt_max":"60","belt_model":"8MGT-2000-21","belt_material_code":null,"pulley_motor_model":"8MX-39S-21 / 1610/35mm","pulley_fan_model":"8MX-140S-21 / 2517/1.6875\"","bearing_top_model":"BEARING, DODGE, P/N. ISN-SCM-111","bearing_top_code":"474-30-0121L, 474-30-012L","bearing_bottom_model":"BEARING, DODGE, P/N. ISN-SCM-111","bearing_bottom_code":"474-30-0121L, 474-30-012L"},{"equipment":"2A-2802B","used_belt_range":"49-52","new_belt_range":"58-60","used_belt_min":"49","used_belt_max":"52","new_belt_min":"58","new_belt_max":"60","belt_model":"8MGT-2000-21","belt_material_code":null,"pulley_motor_model":"8MX-39S-21 / 1610/35mm","pulley_fan_model":"8MX-140S-21 / 2517/1.6875\"","bearing_top_model":"BEARING, DODGE, P/N. ISN-SCM-111","bearing_top_code":"474-30-0121L, 474-30-012L","bearing_bottom_model":"BEARING, DODGE, P/N. ISN-SCM-111","bearing_bottom_code":"474-30-0121L, 474-30-012L"},{"equipment":"2A-2803A","used_belt_range":"60-64","new_belt_range":"71-74","used_belt_min":"60","used_belt_max":"64","new_belt_min":"71","new_belt_max":"74","belt_model":"8MGT-2400-21","belt_material_code":null,"pulley_motor_model":"8MX-38S-21 / 1610/42mm","pulley_fan_model":"8MX-180S-21 / 3020/55mm","bearing_top_model":"BEARING, DODGE, P/N. ISN-SCM-203","bearing_top_code":"474-30-0131L, 474-30-013L","bearing_bottom_model":"BEARING, DODGE, P/N. ISN-SCM-203","bearing_bottom_code":"474-30-0131L, 474-30-013L"},{"equipment":"2A-2803B","used_belt_range":"60-64","new_belt_range":"71-74","used_belt_min":"60","used_belt_max":"64","new_belt_min":"71","new_belt_max":"74","belt_model":"8MGT-2400-21","belt_material_code":null,"pulley_motor_model":"8MX-38S-21 / 1610/42mm","pulley_fan_model":"8MX-180S-21 / 3020/55mm","bearing_top_model":"BEARING, DODGE, P/N. ISN-SCM-203","bearing_top_code":"474-30-0131L, 474-30-013L","bearing_bottom_model":"BEARING, DODGE, P/N. ISN-SCM-203","bearing_bottom_code":"474-30-0131L, 474-30-013L"},{"equipment":"2A-2803C","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"3VX-1120 ","belt_material_code":null,"pulley_motor_model":"3V-135-5 / 2012 ","pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"2A-3701A","used_belt_range":"42-45","new_belt_range":"50-52","used_belt_min":"42","used_belt_max":"45","new_belt_min":"50","new_belt_max":"52","belt_model":"14MGT-3500-20","belt_material_code":null,"pulley_motor_model":"14MX-29S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-3701B","used_belt_range":"42-45","new_belt_range":"50-52","used_belt_min":"42","used_belt_max":"45","new_belt_min":"50","new_belt_max":"52","belt_model":"14MGT-3500-20","belt_material_code":null,"pulley_motor_model":"14MX-29S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-3701C","used_belt_range":"42-45","new_belt_range":"50-52","used_belt_min":"42","used_belt_max":"45","new_belt_min":"50","new_belt_max":"52","belt_model":"14MGT-3500-20","belt_material_code":null,"pulley_motor_model":"14MX-29S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-3701D","used_belt_range":"42-45","new_belt_range":"50-52","used_belt_min":"42","used_belt_max":"45","new_belt_min":"50","new_belt_max":"52","belt_model":"14MGT-3500-20","belt_material_code":null,"pulley_motor_model":"14MX-29S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-3702A","used_belt_range":"40-43","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"43","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3360-20","belt_material_code":null,"pulley_motor_model":"14MX-29S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-3702B","used_belt_range":"40-43","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"43","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3360-20","belt_material_code":null,"pulley_motor_model":"14MX-29S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-3703A","used_belt_range":null,"new_belt_range":"25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"25","new_belt_max":"25","belt_model":"SPB 4000","belt_material_code":null,"pulley_motor_model":"PBT 160 SPB-4","pulley_fan_model":"PBT 1000 SPB-4","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"2A-3703B","used_belt_range":null,"new_belt_range":"25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"25","new_belt_max":"25","belt_model":"SPB 4000","belt_material_code":null,"pulley_motor_model":"PBT 160 SPB-4","pulley_fan_model":"PBT 1000 SPB-4","bearing_top_model":"UCF 213","bearing_top_code":"474-10-026P, 474-10-027P","bearing_bottom_model":"UCF 213","bearing_bottom_code":"474-10-026P, 474-10-027P"},{"equipment":"3A-101A","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55 mm.","pulley_fan_model":"14MX-180S-20 / 3525/70 mm.","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-101B","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55 mm.","pulley_fan_model":"14MX-180S-20 / 3525/70 mm.","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-101C","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55 mm.","pulley_fan_model":"14MX-180S-20 / 3525/70 mm.","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-101D","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55 mm.","pulley_fan_model":"14MX-180S-20 / 3525/70 mm.","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-101E","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55 mm.","pulley_fan_model":"14MX-180S-20 / 3525/70 mm.","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-101F","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55 mm.","pulley_fan_model":"14MX-180S-20 / 3525/70 mm.","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-102A","used_belt_range":"33-35","new_belt_range":"39-41","used_belt_min":"33","used_belt_max":"35","new_belt_min":"39","new_belt_max":"41","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55mm","pulley_fan_model":"14MX-180S-20 / 3525/70mm","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-102B","used_belt_range":"33-35","new_belt_range":"39-41","used_belt_min":"33","used_belt_max":"35","new_belt_min":"39","new_belt_max":"41","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55mm","pulley_fan_model":"14MX-180S-20 / 3525/70mm","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-103A","used_belt_range":null,"new_belt_range":"22-25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"22","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-224 / 3020/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-103B","used_belt_range":null,"new_belt_range":"22-25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"22","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-224 / 3020/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-104A","used_belt_range":null,"new_belt_range":"22-25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"22","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-212 / 2517/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-104B","used_belt_range":null,"new_belt_range":"22-25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"22","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-212 / 2517/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-105A","used_belt_range":null,"new_belt_range":"25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"25","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-250 / 3020/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-105B","used_belt_range":null,"new_belt_range":"25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"25","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-250 / 3020/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-105C","used_belt_range":null,"new_belt_range":"25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"25","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-250 / 3020/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-105D","used_belt_range":null,"new_belt_range":"25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"25","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-250 / 3020/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-105E","used_belt_range":null,"new_belt_range":"25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"25","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-250 / 3020/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-105F","used_belt_range":null,"new_belt_range":"25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"25","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-250 / 3020/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-106A","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55mm","pulley_fan_model":"14MX-180S-20 / 3525/70mm","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-106B","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55mm","pulley_fan_model":"14MX-180S-20 / 3525/70mm","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-106C","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55mm","pulley_fan_model":"14MX-180S-20 / 3525/70mm","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-106D","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-56S-20 / 3525/55mm","pulley_fan_model":"14MX-180S-20 / 3525/70mm","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-301A","used_belt_range":null,"new_belt_range":"22-25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"22","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-212 / 2517/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-301B","used_belt_range":null,"new_belt_range":"22-25","used_belt_min":null,"used_belt_max":null,"new_belt_min":"22","new_belt_max":"25","belt_model":"3*5V-1500","belt_material_code":null,"pulley_motor_model":"3-5V-212 / 2517/55 mm.","pulley_fan_model":null,"bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-611/612A","used_belt_range":"38-40","new_belt_range":"44-46","used_belt_min":"38","used_belt_max":"40","new_belt_min":"44","new_belt_max":"46","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-50S-20 / 3020/55mm","pulley_fan_model":"14MX-180S-20 / 3525/70mm","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-611/612B","used_belt_range":"38-40","new_belt_range":"44-46","used_belt_min":"38","used_belt_max":"40","new_belt_min":"44","new_belt_max":"46","belt_model":"14MGT-3850-20","belt_material_code":null,"pulley_motor_model":"14MX-50S-20 / 3020/55mm","pulley_fan_model":"14MX-180S-20 / 3525/70mm","bearing_top_model":"CUCF 317+C100","bearing_top_code":"474-50-018","bearing_bottom_model":"CUCF 216+C","bearing_bottom_code":"474-50-022"},{"equipment":"3A-2401A","used_belt_range":null,"new_belt_range":"24-32","used_belt_min":null,"used_belt_max":null,"new_belt_min":"24","new_belt_max":"32","belt_model":"XPB2650","belt_material_code":null,"pulley_motor_model":"SPB 125-5 / 2012/48 mm.","pulley_fan_model":"SPB 560-5 / 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-2401B","used_belt_range":null,"new_belt_range":"24-32","used_belt_min":null,"used_belt_max":null,"new_belt_min":"24","new_belt_max":"32","belt_model":"XPB2650","belt_material_code":null,"pulley_motor_model":"SPB 125-5 / 2012/48 mm.","pulley_fan_model":"SPB 560-5 / 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-2402A","used_belt_range":null,"new_belt_range":"24-32","used_belt_min":null,"used_belt_max":null,"new_belt_min":"24","new_belt_max":"32","belt_model":"XPA 2360","belt_material_code":null,"pulley_motor_model":"SPA 125-5 / 2012/42 mm.","pulley_fan_model":"SPA 500-5 / 3535/42 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-2402B","used_belt_range":null,"new_belt_range":"24-32","used_belt_min":null,"used_belt_max":null,"new_belt_min":"24","new_belt_max":"32","belt_model":"XPA 2360","belt_material_code":null,"pulley_motor_model":"SPA 125-5 / 2012/42 mm.","pulley_fan_model":"SPA 500-5 / 3535/42 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3301A","used_belt_range":"40-42","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"42","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3301B","used_belt_range":"40-42","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"42","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3301C","used_belt_range":"40-42","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"42","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3301D","used_belt_range":"40-42","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"42","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3301E","used_belt_range":"40-42","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"42","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3301F","used_belt_range":"40-42","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"42","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3301G","used_belt_range":"40-42","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"42","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3301H","used_belt_range":"40-42","new_belt_range":"47-49","used_belt_min":"40","used_belt_max":"42","new_belt_min":"47","new_belt_max":"49","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3302A","used_belt_range":"45-47","new_belt_range":"52-55","used_belt_min":"45","used_belt_max":"47","new_belt_min":"52","new_belt_max":"55","belt_model":"14MGT-3136-37","belt_material_code":null,"pulley_motor_model":"14MX-33S-37 / 2517/60mm","pulley_fan_model":"14MX-168S-37 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3302B","used_belt_range":"45-47","new_belt_range":"52-55","used_belt_min":"45","used_belt_max":"47","new_belt_min":"52","new_belt_max":"55","belt_model":"14MGT-3136-37","belt_material_code":null,"pulley_motor_model":"14MX-33S-37 / 2517/60mm","pulley_fan_model":"14MX-168S-37 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3303A","used_belt_range":"37-40","new_belt_range":"44-46","used_belt_min":"37","used_belt_max":"40","new_belt_min":"44","new_belt_max":"46","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-35S-37 / 2517/60mm","pulley_fan_model":"14MX-168S-37 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3303B","used_belt_range":"37-40","new_belt_range":"44-46","used_belt_min":"37","used_belt_max":"40","new_belt_min":"44","new_belt_max":"46","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-35S-37 / 2517/60mm","pulley_fan_model":"14MX-168S-37 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3304A","used_belt_range":"48-51","new_belt_range":"57-59","used_belt_min":"48","used_belt_max":"51","new_belt_min":"57","new_belt_max":"59","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-36S-20 / 2517/55mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3304B","used_belt_range":"48-51","new_belt_range":"57-59","used_belt_min":"48","used_belt_max":"51","new_belt_min":"57","new_belt_max":"59","belt_model":"14MGT-3304-20","belt_material_code":null,"pulley_motor_model":"14MX-36S-20 / 2517/55mm","pulley_fan_model":"14MX-180S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3305A","used_belt_range":"39-41","new_belt_range":"45-47","used_belt_min":"39","used_belt_max":"41","new_belt_min":"45","new_belt_max":"47","belt_model":"14MGT-3136-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/60mm","pulley_fan_model":"14MX-140S-37 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3305B","used_belt_range":"39-41","new_belt_range":"45-47","used_belt_min":"39","used_belt_max":"41","new_belt_min":"45","new_belt_max":"47","belt_model":"14MGT-3136-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/60mm","pulley_fan_model":"14MX-140S-37 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3305C","used_belt_range":"39-41","new_belt_range":"45-47","used_belt_min":"39","used_belt_max":"41","new_belt_min":"45","new_belt_max":"47","belt_model":"14MGT-3136-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/60mm","pulley_fan_model":"14MX-140S-37 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3305D","used_belt_range":"39-41","new_belt_range":"45-47","used_belt_min":"39","used_belt_max":"41","new_belt_min":"45","new_belt_max":"47","belt_model":"14MGT-3136-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/60mm","pulley_fan_model":"14MX-140S-37 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3306A","used_belt_range":"25-27","new_belt_range":"30-31","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"31","belt_model":"14MGT-3850-40","belt_material_code":null,"pulley_motor_model":"P40-14MGT-40 / 2517-55mm","pulley_fan_model":"P216-14MGT-40 / 3020/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3306B","used_belt_range":"25-27","new_belt_range":"30-31","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"31","belt_model":"14MGT-3850-40","belt_material_code":null,"pulley_motor_model":"P40-14MGT-40 / 2517-55mm","pulley_fan_model":"P216-14MGT-40 / 3020/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3307A","used_belt_range":"39-42","new_belt_range":"46-48","used_belt_min":"39","used_belt_max":"42","new_belt_min":"46","new_belt_max":"48","belt_model":"14MGT-3136-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-140S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3307B","used_belt_range":"39-42","new_belt_range":"46-48","used_belt_min":"39","used_belt_max":"42","new_belt_min":"46","new_belt_max":"48","belt_model":"14MGT-3136-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-140S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3307C","used_belt_range":"39-42","new_belt_range":"46-48","used_belt_min":"39","used_belt_max":"42","new_belt_min":"46","new_belt_max":"48","belt_model":"14MGT-3136-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-140S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3307D","used_belt_range":"39-42","new_belt_range":"46-48","used_belt_min":"39","used_belt_max":"42","new_belt_min":"46","new_belt_max":"48","belt_model":"14MGT-3136-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-140S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3307E","used_belt_range":"39-42","new_belt_range":"46-48","used_belt_min":"39","used_belt_max":"42","new_belt_min":"46","new_belt_max":"48","belt_model":"14MGT-3136-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-140S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3307F","used_belt_range":"39-42","new_belt_range":"46-48","used_belt_min":"39","used_belt_max":"42","new_belt_min":"46","new_belt_max":"48","belt_model":"14MGT-3136-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-140S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"3A-3701A","used_belt_range":null,"new_belt_range":"23-27","used_belt_min":null,"used_belt_max":null,"new_belt_min":"23","new_belt_max":"27","belt_model":"XPB 3150","belt_material_code":null,"pulley_motor_model":"SPB 125 - 5 TL 2012/48 mm.","pulley_fan_model":"SPB 710 - 5 TL 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3701B","used_belt_range":null,"new_belt_range":"23-27","used_belt_min":null,"used_belt_max":null,"new_belt_min":"23","new_belt_max":"27","belt_model":"XPB 3150","belt_material_code":null,"pulley_motor_model":"SPB 125 - 5 TL 2012/48 mm.","pulley_fan_model":"SPB 710 - 5 TL 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3701C","used_belt_range":null,"new_belt_range":"23-27","used_belt_min":null,"used_belt_max":null,"new_belt_min":"23","new_belt_max":"27","belt_model":"XPB 3150","belt_material_code":null,"pulley_motor_model":"SPB 125 - 5 TL 2012/48 mm.","pulley_fan_model":"SPB 710 - 5 TL 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3701D","used_belt_range":null,"new_belt_range":"23-27","used_belt_min":null,"used_belt_max":null,"new_belt_min":"23","new_belt_max":"27","belt_model":"XPB 3150","belt_material_code":null,"pulley_motor_model":"SPB 125 - 5 TL 2012/48 mm.","pulley_fan_model":"SPB 710 - 5 TL 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3701E","used_belt_range":null,"new_belt_range":"23-27","used_belt_min":null,"used_belt_max":null,"new_belt_min":"23","new_belt_max":"27","belt_model":"XPB 3150","belt_material_code":null,"pulley_motor_model":"SPB 125 - 5 TL 2012/48 mm.","pulley_fan_model":"SPB 710 - 5 TL 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3701F","used_belt_range":null,"new_belt_range":"23-27","used_belt_min":null,"used_belt_max":null,"new_belt_min":"23","new_belt_max":"27","belt_model":"XPB 3150","belt_material_code":null,"pulley_motor_model":"SPB 125 - 5 TL 2012/48 mm.","pulley_fan_model":"SPB 710 - 5 TL 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3701G","used_belt_range":null,"new_belt_range":"23-27","used_belt_min":null,"used_belt_max":null,"new_belt_min":"23","new_belt_max":"27","belt_model":"XPB 3150","belt_material_code":null,"pulley_motor_model":"SPB 125 - 5 TL 2012/48 mm.","pulley_fan_model":"SPB 710 - 5 TL 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3701H","used_belt_range":null,"new_belt_range":"23-27","used_belt_min":null,"used_belt_max":null,"new_belt_min":"23","new_belt_max":"27","belt_model":"XPB 3150","belt_material_code":null,"pulley_motor_model":"SPB 125 - 5 TL 2012/48 mm.","pulley_fan_model":"SPB 710 - 5 TL 4040/70 mm.","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3702","used_belt_range":null,"new_belt_range":"29-33","used_belt_min":null,"used_belt_max":null,"new_belt_min":"29","new_belt_max":"33","belt_model":"XPA 2360","belt_material_code":null,"pulley_motor_model":"SPA 132-3 / 2012/40 mm.","pulley_fan_model":"SPA 250-3 / 2517/38 mm.","bearing_top_model":"SKF 3210A","bearing_top_code":null,"bearing_bottom_model":"SKF NU 308ECP","bearing_bottom_code":null},{"equipment":"3A-3703A","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/70mm","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3703B","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/70mm","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3704A","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/70mm","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3704B","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/70mm","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3704C","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/70mm","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"3A-3704D","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/70mm","bearing_top_model":"DODGE SCM-4 / 2 15/16\"","bearing_top_code":"474-10-020P","bearing_bottom_model":"DODGE TYPE E / 2 15/16\"","bearing_bottom_code":"474-10-025P"},{"equipment":"4A-101A","used_belt_range":"22-24","new_belt_range":"27-28","used_belt_min":"22","used_belt_max":"24","new_belt_min":"27","new_belt_max":"28","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"35 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"192 - 14MGT - 55 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-101B","used_belt_range":"32-34","new_belt_range":"37-39","used_belt_min":"32","used_belt_max":"34","new_belt_min":"37","new_belt_max":"39","belt_model":"14MGT-3920-37","belt_material_code":null,"pulley_motor_model":"14MX-37S-37 / 2517/60mm","pulley_fan_model":"14MX-200S-37 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-102A","used_belt_range":"22-24","new_belt_range":"26-28","used_belt_min":"22","used_belt_max":"24","new_belt_min":"26","new_belt_max":"28","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"35 - 14MGT - 55 TL 2517/55 mm.","pulley_fan_model":"192 - 14MGT - 55 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-102B","used_belt_range":"22-24","new_belt_range":"26-28","used_belt_min":"22","used_belt_max":"24","new_belt_min":"26","new_belt_max":"28","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"35 - 14MGT - 55 TL 2517/55 mm.","pulley_fan_model":"192 - 14MGT - 55 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-103A","used_belt_range":"17-18","new_belt_range":"20-21","used_belt_min":"17","used_belt_max":"18","new_belt_min":"20","new_belt_max":"21","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 40 TL 2012/42 mm.","pulley_fan_model":"112 - 14MGT - 40 TL 3020/60mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-103B","used_belt_range":"17-18","new_belt_range":"20-21","used_belt_min":"17","used_belt_max":"18","new_belt_min":"20","new_belt_max":"21","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 40 TL 2012/42 mm.","pulley_fan_model":"112 - 14MGT - 40 TL 3020/60mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-104A","used_belt_range":"32-34","new_belt_range":"37-39","used_belt_min":"32","used_belt_max":"34","new_belt_min":"37","new_belt_max":"39","belt_model":"14MGT-3500-20","belt_material_code":null,"pulley_motor_model":"14MX-40S-20 / 2517/48mm","pulley_fan_model":"14MX-168S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-104B","used_belt_range":"32-34","new_belt_range":"37-39","used_belt_min":"32","used_belt_max":"34","new_belt_min":"37","new_belt_max":"39","belt_model":"14MGT-3500-20","belt_material_code":null,"pulley_motor_model":"14MX-40S-20 / 2517/48mm","pulley_fan_model":"14MX-168S-20 / 3525/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-105A","used_belt_range":"25-27","new_belt_range":"30-32","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"32","belt_model":"3500-14MGT-55","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"168 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-105B","used_belt_range":"25-27","new_belt_range":"30-32","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"32","belt_model":"3500-14MGT-55","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"168 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-105C","used_belt_range":"25-27","new_belt_range":"30-32","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"32","belt_model":"3500-14MGT-55","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"168 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-105D","used_belt_range":"25-27","new_belt_range":"30-32","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"32","belt_model":"3500-14MGT-55","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"168 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-105E","used_belt_range":"25-27","new_belt_range":"30-32","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"32","belt_model":"3500-14MGT-55","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"168 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-105F","used_belt_range":"25-27","new_belt_range":"30-32","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"32","belt_model":"3500-14MGT-55","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"168 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-106A","used_belt_range":"25-26","new_belt_range":"30-31","used_belt_min":"25","used_belt_max":"26","new_belt_min":"30","new_belt_max":"31","belt_model":"3500-14MGT-40","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"168 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-106B","used_belt_range":"31-33","new_belt_range":"36-38","used_belt_min":"31","used_belt_max":"33","new_belt_min":"36","new_belt_max":"38","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-168S-37 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-108A","used_belt_range":"30-32","new_belt_range":"35-37","used_belt_min":"30","used_belt_max":"32","new_belt_min":"35","new_belt_max":"37","belt_model":"14MGT-3850-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-200S-37 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-108B","used_belt_range":"30-32","new_belt_range":"35-37","used_belt_min":"30","used_belt_max":"32","new_belt_min":"35","new_belt_max":"37","belt_model":"14MGT-3850-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-200S-37 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-109A","used_belt_range":"36-39","new_belt_range":"43-44","used_belt_min":"36","used_belt_max":"39","new_belt_min":"43","new_belt_max":"44","belt_model":"8MGT-2800-21","belt_material_code":null,"pulley_motor_model":"8MX-34S-21 / 1610/42mm","pulley_fan_model":"8MX-140S-21 / 2517/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-109B","used_belt_range":"36-39","new_belt_range":"43-44","used_belt_min":"36","used_belt_max":"39","new_belt_min":"43","new_belt_max":"44","belt_model":"8MGT-2800-21","belt_material_code":null,"pulley_motor_model":"8MX-34S-21 / 1610/42mm","pulley_fan_model":"8MX-140S-21 / 2517/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-110A","used_belt_range":"41-44","new_belt_range":"48-50","used_belt_min":"41","used_belt_max":"44","new_belt_min":"48","new_belt_max":"50","belt_model":"14MGT-3920-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-224S-20 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-110B","used_belt_range":"41-44","new_belt_range":"48-50","used_belt_min":"41","used_belt_max":"44","new_belt_min":"48","new_belt_max":"50","belt_model":"14MGT-3920-20","belt_material_code":null,"pulley_motor_model":"14MX-34S-20 / 2012/48mm","pulley_fan_model":"14MX-224S-20 / 4030/60mm","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-1101A","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-1101B","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-1101C","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-1101D","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-1101E","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-1101F","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-1801/02A","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"202 - 14MGT - 55 TL 4030-70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-1801/02B","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"202 - 14MGT - 55 TL 4030-70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-2401A","used_belt_range":"44-47","new_belt_range":"52-54","used_belt_min":"44","used_belt_max":"47","new_belt_min":"52","new_belt_max":"54","belt_model":"14MGT-2828-20","belt_material_code":null,"pulley_motor_model":"14MX-33S-20 / 2012/48mm","pulley_fan_model":"14MX-140S-20 / 3525/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-2401B","used_belt_range":"44-47","new_belt_range":"52-54","used_belt_min":"44","used_belt_max":"47","new_belt_min":"52","new_belt_max":"54","belt_model":"14MGT-2828-20","belt_material_code":null,"pulley_motor_model":"14MX-33S-20 / 2012/48mm","pulley_fan_model":"14MX-140S-20 / 3525/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-2402A","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-2402B","used_belt_range":"36-38","new_belt_range":"42-44","used_belt_min":"36","used_belt_max":"38","new_belt_min":"42","new_belt_max":"44","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-32S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-2701A","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":null,"belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-2701B","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":null,"belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-3101A","used_belt_range":"28-30","new_belt_range":"33-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"33","new_belt_max":"35","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 40 TL 2517/48 mm.","pulley_fan_model":"172 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-3101B","used_belt_range":"28-30","new_belt_range":"33-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"33","new_belt_max":"35","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 40 TL 2517/48 mm.","pulley_fan_model":"172 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-3121","used_belt_range":"31-34","new_belt_range":"37-39","used_belt_min":"31","used_belt_max":"34","new_belt_min":"37","new_belt_max":"39","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"172 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-3122","used_belt_range":"31-34","new_belt_range":"37-39","used_belt_min":"31","used_belt_max":"34","new_belt_min":"37","new_belt_max":"39","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"172 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UCF 315","bearing_top_code":"474-80-486C, 474-84-100E3","bearing_bottom_model":"22315 ESK","bearing_bottom_code":"474-80-491C, 474-80-492C, 474-80-492CY20, 474-80-493C"},{"equipment":"4A-3401A","used_belt_range":"28-30","new_belt_range":"34-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"34","new_belt_max":"35","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"214 - 14MGT - 55 TL 3535/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 E1K","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3401B","used_belt_range":"28-30","new_belt_range":"34-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"34","new_belt_max":"35","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"214 - 14MGT - 55 TL 3535/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 E1K","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3401C","used_belt_range":"28-30","new_belt_range":"34-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"34","new_belt_max":"35","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"214 - 14MGT - 55 TL 3535/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 E1K","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3401D","used_belt_range":"28-30","new_belt_range":"34-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"34","new_belt_max":"35","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"214 - 14MGT - 55 TL 3535/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 E1K","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3401E","used_belt_range":"28-30","new_belt_range":"34-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"34","new_belt_max":"35","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"214 - 14MGT - 55 TL 3535/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 E1K","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3401F","used_belt_range":"28-30","new_belt_range":"34-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"34","new_belt_max":"35","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"214 - 14MGT - 55 TL 3535/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 E1K","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3401G","used_belt_range":"28-30","new_belt_range":"34-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"34","new_belt_max":"35","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"214 - 14MGT - 55 TL 3535/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 E1K","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3401H","used_belt_range":"28-30","new_belt_range":"34-35","used_belt_min":"28","used_belt_max":"30","new_belt_min":"34","new_belt_max":"35","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"36 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"214 - 14MGT - 55 TL 3535/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 E1K","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3403A","used_belt_range":"41-44","new_belt_range":"49-51","used_belt_min":"41","used_belt_max":"44","new_belt_min":"49","new_belt_max":"51","belt_model":"14MGT-2660-37","belt_material_code":null,"pulley_motor_model":"14MX-33S-37 / 2517/55mm","pulley_fan_model":"14MX-140S-37 / 3525/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 E1K","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-3403B","used_belt_range":"41-44","new_belt_range":"49-51","used_belt_min":"41","used_belt_max":"44","new_belt_min":"49","new_belt_max":"51","belt_model":"14MGT-2660-37","belt_material_code":null,"pulley_motor_model":"14MX-33S-37 / 2517/55mm","pulley_fan_model":"14MX-140S-37 / 3525/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 E1K","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-3501A","used_belt_range":"27-29","new_belt_range":"33-34","used_belt_min":"27","used_belt_max":"29","new_belt_min":"33","new_belt_max":"34","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"34 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"148 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 E1K","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-3501B","used_belt_range":"27-29","new_belt_range":"33-34","used_belt_min":"27","used_belt_max":"29","new_belt_min":"33","new_belt_max":"34","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"34 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"148 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 E1K","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-3502A","used_belt_range":"25-27","new_belt_range":"30-31","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"31","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"34 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"148 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 E1K","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-3502B","used_belt_range":"25-27","new_belt_range":"30-31","used_belt_min":"25","used_belt_max":"27","new_belt_min":"30","new_belt_max":"31","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"34 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"148 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 E1K","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-3503/04A","used_belt_range":"24-25","new_belt_range":"28-30","used_belt_min":"24","used_belt_max":"25","new_belt_min":"28","new_belt_max":"30","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"148 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 E1K","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-3503/04B","used_belt_range":"24-25","new_belt_range":"28-30","used_belt_min":"24","used_belt_max":"25","new_belt_min":"28","new_belt_max":"30","belt_model":"3150-14MGT-40","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 40 TL 2517/55 mm.","pulley_fan_model":"148 - 14MGT - 40 TL /60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 E1K","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-3901A","used_belt_range":"34-36","new_belt_range":"40-42","used_belt_min":"34","used_belt_max":"36","new_belt_min":"40","new_belt_max":"42","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-29S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/70mm","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3901B","used_belt_range":"34-36","new_belt_range":"40-42","used_belt_min":"34","used_belt_max":"36","new_belt_min":"40","new_belt_max":"42","belt_model":"14MGT-3500-37","belt_material_code":null,"pulley_motor_model":"14MX-29S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/70mm","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A--3902A","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"190 - 14MGT - 55 TL 4030/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A--3902B","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"190 - 14MGT - 55 TL 4030/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A--3902C","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"190 - 14MGT - 55 TL 4030/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A--3902D","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"190 - 14MGT - 55 TL 4030/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A--3902E","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"190 - 14MGT - 55 TL 4030/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A--3902F","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"190 - 14MGT - 55 TL 4030/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A--3902G","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"190 - 14MGT - 55 TL 4030/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A--3902H","used_belt_range":"24-26","new_belt_range":"29-31","used_belt_min":"24","used_belt_max":"26","new_belt_min":"29","new_belt_max":"31","belt_model":"3850-14MGT-55","belt_material_code":null,"pulley_motor_model":"40 - 14MGT - 55 TL 2517/60 mm.","pulley_fan_model":"190 - 14MGT - 55 TL 4030/70 mm.","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3903A","used_belt_range":"33-36","new_belt_range":"39-41","used_belt_min":"33","used_belt_max":"36","new_belt_min":"39","new_belt_max":"41","belt_model":"14MGT-4326-37","belt_material_code":null,"pulley_motor_model":"14MX-33S-37 / 2517/65mm","pulley_fan_model":"14MX-224S-37 / 4030/70mm","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-3903B","used_belt_range":"33-36","new_belt_range":"39-41","used_belt_min":"33","used_belt_max":"36","new_belt_min":"39","new_belt_max":"41","belt_model":"14MGT-4326-37","belt_material_code":null,"pulley_motor_model":"14MX-33S-37 / 2517/65mm","pulley_fan_model":"14MX-224S-37 / 4030/70mm","bearing_top_model":"UC 314","bearing_top_code":"474-80-484C, 474-82-064E","bearing_bottom_model":"22316 ESK","bearing_bottom_code":"474-80-494C, 474-80-494CY20"},{"equipment":"4A-4001A","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001B","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001C","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001D","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001E","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001F","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001G","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001H","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001I","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001J","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001K","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001L","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001M","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001N","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001O","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4001P","used_belt_range":"37-39","new_belt_range":"43-45","used_belt_min":"37","used_belt_max":"39","new_belt_min":"43","new_belt_max":"45","belt_model":"14MGT-3360-37","belt_material_code":null,"pulley_motor_model":"14MX-30S-37 / 2517/55mm","pulley_fan_model":"14MX-180S-37 / 4030/60mm","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4003A","used_belt_range":"23-25","new_belt_range":"28-29","used_belt_min":"23","used_belt_max":"25","new_belt_min":"28","new_belt_max":"29","belt_model":"2590-14MGT-40","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 40 TL 2012/42 mm.","pulley_fan_model":"114 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4003B","used_belt_range":"23-25","new_belt_range":"28-29","used_belt_min":"23","used_belt_max":"25","new_belt_min":"28","new_belt_max":"29","belt_model":"2590-14MGT-40","belt_material_code":null,"pulley_motor_model":"30 - 14MGT - 40 TL 2012/42 mm.","pulley_fan_model":"114 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4004A","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-4004B","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-4004C","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-4004D","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-4004E","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-4004F","used_belt_range":null,"new_belt_range":null,"used_belt_min":null,"used_belt_max":null,"new_belt_min":null,"new_belt_max":null,"belt_model":"Gear","belt_material_code":null,"pulley_motor_model":null,"pulley_fan_model":null,"bearing_top_model":null,"bearing_top_code":null,"bearing_bottom_model":null,"bearing_bottom_code":null},{"equipment":"4A-4101A","used_belt_range":"26-27","new_belt_range":"31-32","used_belt_min":"26","used_belt_max":"27","new_belt_min":"31","new_belt_max":"32","belt_model":"2590-14MGT-40","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 40 TL 2012/48 mm.","pulley_fan_model":"129 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4101B","used_belt_range":"26-27","new_belt_range":"31-32","used_belt_min":"26","used_belt_max":"27","new_belt_min":"31","new_belt_max":"32","belt_model":"2590-14MGT-40","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 40 TL 2012/48 mm.","pulley_fan_model":"129 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4101C","used_belt_range":"26-27","new_belt_range":"31-32","used_belt_min":"26","used_belt_max":"27","new_belt_min":"31","new_belt_max":"32","belt_model":"2590-14MGT-40","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 40 TL 2012/48 mm.","pulley_fan_model":"129 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4101D","used_belt_range":"26-27","new_belt_range":"31-32","used_belt_min":"26","used_belt_max":"27","new_belt_min":"31","new_belt_max":"32","belt_model":"2590-14MGT-40","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 40 TL 2012/48 mm.","pulley_fan_model":"129 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4101E","used_belt_range":"26-27","new_belt_range":"31-32","used_belt_min":"26","used_belt_max":"27","new_belt_min":"31","new_belt_max":"32","belt_model":"2590-14MGT-40","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 40 TL 2012/48 mm.","pulley_fan_model":"129 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4101F","used_belt_range":"26-27","new_belt_range":"31-32","used_belt_min":"26","used_belt_max":"27","new_belt_min":"31","new_belt_max":"32","belt_model":"2590-14MGT-40","belt_material_code":null,"pulley_motor_model":"32 - 14MGT - 40 TL 2012/48 mm.","pulley_fan_model":"129 - 14MGT - 40 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4102A","used_belt_range":"36-38","new_belt_range":"43-45","used_belt_min":"36","used_belt_max":"38","new_belt_min":"43","new_belt_max":"45","belt_model":"1800-8MGT-20","belt_material_code":null,"pulley_motor_model":"38 - 8MGT - 20 TL 1615/38 mm.","pulley_fan_model":"153 - 8MGT - 20 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"},{"equipment":"4A-4102B","used_belt_range":"36-38","new_belt_range":"43-45","used_belt_min":"36","used_belt_max":"38","new_belt_min":"43","new_belt_max":"45","belt_model":"1800-8MGT-20","belt_material_code":null,"pulley_motor_model":"38 - 8MGT - 20 TL 1615/38 mm.","pulley_fan_model":"153 - 8MGT - 20 TL 3020/60 mm.","bearing_top_model":"UC 312","bearing_top_code":"474-82-062E","bearing_bottom_model":"22313 ESK","bearing_bottom_code":"474-80-490C, 474-80-490CY20"}];
 
 const allEquipments = DATA.map(d => d.equipment);
-let currentMode = 'tension';
-let selectedIndex = -1;
-let filteredList = [];
+let mode = 'tension', activeIdx = -1;
 
-const input = document.getElementById('equipInput');
-const acList = document.getElementById('autocompleteList');
-const resultPanel = document.getElementById('resultPanel');
+const inp = document.getElementById('searchInput');
+const clrBtn = document.getElementById('clearBtn');
+const acList = document.getElementById('acList');
+const resultArea = document.getElementById('resultArea');
+const initState = document.getElementById('initState');
 
-function setMode(mode) {
-  currentMode = mode;
-  document.getElementById('btnTension').classList.toggle('active', mode === 'tension');
-  document.getElementById('btnSpare').classList.toggle('active', mode === 'spare');
-  const val = input.value.trim().toUpperCase();
-  if (val) triggerSearch(val);
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnT').classList.toggle('active', m==='tension');
+  document.getElementById('btnS').classList.toggle('active', m==='spare');
+  const v = inp.value.trim().toUpperCase();
+  if(v){ const r = DATA.find(d=>d.equipment.toUpperCase()===v); if(r) render(r); }
 }
 
-function triggerSearch(val) {
-  const record = DATA.find(d => d.equipment.toUpperCase() === val);
-  if (record) {
-    showResult(record);
-  } else {
-    showNoResult(val);
-  }
-}
+function na(v){ return (v===null||v===undefined||v==='')?'<span class="i-val na">—</span>':`<span class="i-val">${v}</span>`; }
 
-input.addEventListener('input', () => {
-  const val = input.value.trim().toUpperCase();
-  selectedIndex = -1;
+function render(r) {
+  initState.style.display='none';
+  const isGear = r.belt_model && r.belt_model.trim().toLowerCase()==='gear';
 
-  if (!val) {
-    acList.classList.remove('show');
-    resultPanel.classList.remove('show');
-    return;
-  }
-
-  filteredList = allEquipments.filter(e =>
-    e.toUpperCase().includes(val)
-  ).slice(0, 12);
-
-  if (filteredList.length === 0) {
-    acList.classList.remove('show');
-    return;
-  }
-
-  acList.innerHTML = filteredList.map((e, i) =>
-    `<div class="autocomplete-item" data-index="${i}" onclick="selectItem('${e}')">${e}</div>`
-  ).join('');
-  acList.classList.add('show');
-});
-
-input.addEventListener('keydown', (e) => {
-  const items = acList.querySelectorAll('.autocomplete-item');
-  if (e.key === 'ArrowDown') {
-    selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
-    items.forEach((item, i) => item.classList.toggle('active', i === selectedIndex));
-    e.preventDefault();
-  } else if (e.key === 'ArrowUp') {
-    selectedIndex = Math.max(selectedIndex - 1, -1);
-    items.forEach((item, i) => item.classList.toggle('active', i === selectedIndex));
-    e.preventDefault();
-  } else if (e.key === 'Enter') {
-    if (selectedIndex >= 0 && filteredList[selectedIndex]) {
-      selectItem(filteredList[selectedIndex]);
-    } else {
-      acList.classList.remove('show');
-      triggerSearch(input.value.trim().toUpperCase());
+  if(mode==='tension'){
+    if(isGear){
+      resultArea.innerHTML=`
+      <div class="result-card">
+        <div class="card-header">
+          <div class="card-header-row">
+            <div class="equip-id">${r.equipment}</div>
+            <div class="mode-pill tension">Tension Belt</div>
+          </div>
+        </div>
+        <div class="gear-center">
+          <div class="gear-pill">⚙️ Gear Drive System</div>
+          <div class="gear-sub">อุปกรณ์นี้ใช้ระบบ Gear ไม่ใช่ Belt Drive</div>
+        </div>
+      </div>`;
+      return;
     }
-  } else if (e.key === 'Escape') {
-    acList.classList.remove('show');
-  }
-});
+    const uMin=r.used_belt_min, uMax=r.used_belt_max;
+    const nMin=r.new_belt_min, nMax=r.new_belt_max;
+    const usedDisp = uMin&&uMax ? (uMin===uMax?uMin:`${uMin}–${uMax}`) : '—';
+    const newDisp  = nMin&&nMax ? (nMin===nMax?nMin:`${nMin}–${nMax}`) : '—';
 
-function selectItem(equip) {
-  input.value = equip;
-  acList.classList.remove('show');
-  triggerSearch(equip);
-}
-
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.input-wrapper')) {
-    acList.classList.remove('show');
-  }
-});
-
-function codeTag(code) {
-  if (!code) return `<span class="not-found">NOT FOUND</span>`;
-  return `<span class="material-code">${code}</span>`;
-}
-
-function val(v) {
-  return v || '<span style="color:var(--text-muted)">—</span>';
-}
-
-function showResult(r) {
-  resultPanel.innerHTML = '';
-
-  const banner = `
-    <div class="equip-banner">
-      <div>
-        <div class="equip-label">Equipment ID</div>
-        <div class="equip-id">${r.equipment}</div>
-      </div>
-    </div>
-  `;
-
-  let content = '';
-
-  if (currentMode === 'tension') {
-    const usedRange = r.used_belt_range || null;
-    const newRange = r.new_belt_range || null;
-
-    const usedCell = usedRange ? `
-      <div class="tension-range">${usedRange}<span class="unit">Hz</span></div>
-      <div class="tension-sub">
-        <div class="tension-minmax">
-          <span class="minmax-label">Min</span>
-          <span class="minmax-value min-val">${r.used_belt_min || '—'}</span>
-        </div>
-        <div class="tension-minmax">
-          <span class="minmax-label">Max</span>
-          <span class="minmax-value max-val">${r.used_belt_max || '—'}</span>
+    resultArea.innerHTML=`
+    <div class="result-card">
+      <div class="card-header">
+        <div class="card-header-row">
+          <div class="equip-id">${r.equipment}</div>
+          <div class="mode-pill tension">⚡ Tension Belt</div>
         </div>
       </div>
-    ` : `<div class="na-text">N/A</div>`;
-
-    const newCell = newRange ? `
-      <div class="tension-range">${newRange}<span class="unit">Hz</span></div>
-      <div class="tension-sub">
-        <div class="tension-minmax">
-          <span class="minmax-label">Min</span>
-          <span class="minmax-value min-val">${r.new_belt_min || '—'}</span>
+      <div class="hz-grid">
+        <div class="hz-card used">
+          <div class="hz-label">Used Belt Range</div>
+          <div class="hz-num">${usedDisp}</div>
+          <div class="hz-unit">Hz</div>
         </div>
-        <div class="tension-minmax">
-          <span class="minmax-label">Max</span>
-          <span class="minmax-value max-val">${r.new_belt_max || '—'}</span>
+        <div class="hz-arrow">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c7c7cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </div>
-      </div>
-    ` : `<div class="na-text">N/A</div>`;
-
-    content = `
-      <div class="data-card">
-        <div class="card-header"><div class="dot dot-amber"></div>Tension — Used Belt</div>
-        <div class="tension-grid">
-          <div class="tension-cell">
-            <div class="tension-type">Used Belt</div>
-            ${usedCell}
-          </div>
-          <div class="tension-cell">
-            <div class="tension-type">New Belt</div>
-            ${newCell}
-          </div>
+        <div class="hz-card new">
+          <div class="hz-label">New Belt Range</div>
+          <div class="hz-num orange">${newDisp}</div>
+          <div class="hz-unit">Hz</div>
         </div>
       </div>
-    `;
+      <div class="belt-row">
+        <div class="i-label">Belt Model</div>
+        <div class="i-val">${r.belt_model||'—'}</div>
+        ${r.belt_material_code?`<div class="i-code">${r.belt_material_code}</div>`:''}
+      </div>
+    </div>`;
   } else {
-    // Spare parts
-    const parts = [
-      { label: 'Belt Model', model: r.belt_model, code: r.belt_material_code, dotColor: 'dot-amber' },
-      { label: 'Pulley Motor', model: r.pulley_motor_model, code: null, dotColor: 'dot-blue' },
-      { label: 'Pulley Fan', model: r.pulley_fan_model, code: null, dotColor: 'dot-blue' },
-      { label: 'Bearing Top', model: r.bearing_top_model, code: r.bearing_top_code, dotColor: 'dot-green' },
-      { label: 'Bearing Bottom', model: r.bearing_bottom_model, code: r.bearing_bottom_code, dotColor: 'dot-purple' },
-    ];
-
-    content = `<div class="data-card">
-      <div class="card-header"><div class="dot dot-amber"></div>Spare Parts List</div>
-      ${parts.map(p => `
-        <div class="part-row">
-          <div class="part-name">${p.label}</div>
-          <div class="part-model">${val(p.model)}</div>
-          ${p.code !== undefined ? codeTag(p.code) : ''}
+    resultArea.innerHTML=`
+    <div class="result-card">
+      <div class="card-header">
+        <div class="card-header-row">
+          <div class="equip-id">${r.equipment}</div>
+          <div class="mode-pill spare">🔧 Spare Parts</div>
         </div>
-      `).join('')}
+      </div>
+      <div class="info-grid">
+        <div class="info-section-head">
+          <div class="ish-dot" style="background:var(--orange)"></div>
+          <span class="ish-label">Belt</span>
+        </div>
+        <div class="info-cell full">
+          <div class="i-label">Belt Model</div>
+          ${na(r.belt_model)}
+          ${r.belt_material_code?`<div class="i-code">${r.belt_material_code}</div>`:''}
+        </div>
+
+        <div class="info-section-head">
+          <div class="ish-dot" style="background:var(--pink)"></div>
+          <span class="ish-label">Pulley</span>
+        </div>
+        <div class="info-cell">
+          <div class="i-label">Motor Pulley</div>
+          ${na(r.pulley_motor_model)}
+        </div>
+        <div class="info-cell">
+          <div class="i-label">Fan Pulley</div>
+          ${na(r.pulley_fan_model)}
+        </div>
+
+        <div class="info-section-head">
+          <div class="ish-dot" style="background:var(--yellow)"></div>
+          <span class="ish-label">Bearing — Top</span>
+        </div>
+        <div class="info-cell">
+          <div class="i-label">Model</div>
+          ${na(r.bearing_top_model)}
+        </div>
+        <div class="info-cell">
+          <div class="i-label">Part Code</div>
+          ${r.bearing_top_code?`<div class="i-code">${r.bearing_top_code}</div>`:na(null)}
+        </div>
+
+        <div class="info-section-head">
+          <div class="ish-dot" style="background:var(--blue)"></div>
+          <span class="ish-label">Bearing — Bottom</span>
+        </div>
+        <div class="info-cell">
+          <div class="i-label">Model</div>
+          ${na(r.bearing_bottom_model)}
+        </div>
+        <div class="info-cell">
+          <div class="i-label">Part Code</div>
+          ${r.bearing_bottom_code?`<div class="i-code">${r.bearing_bottom_code}</div>`:na(null)}
+        </div>
+      </div>
     </div>`;
   }
-
-  resultPanel.innerHTML = banner + content;
-  resultPanel.classList.add('show');
 }
 
-function showNoResult(val) {
-  resultPanel.innerHTML = `
-    <div class="no-result">
-      <div class="nr-icon">🔍</div>
-      <div class="nr-title">Equipment Not Found</div>
-      <div class="nr-sub">"${val}" ไม่มีในฐานข้อมูล</div>
-    </div>
-  `;
-  resultPanel.classList.add('show');
+function showAC(q){
+  const matches = allEquipments.filter(e=>e.toUpperCase().includes(q.toUpperCase())).slice(0,10);
+  activeIdx=-1;
+  if(!matches.length||!q){ acList.classList.remove('show'); return; }
+  acList.innerHTML = matches.map((e,i)=>`<div class="ac-item" data-i="${i}" onclick="pick('${e}')">${e}</div>`).join('');
+  acList.classList.add('show');
 }
+
+function pick(eq){
+  inp.value=eq; acList.classList.remove('show'); clrBtn.style.display='flex';
+  const r=DATA.find(d=>d.equipment===eq); if(r) render(r);
+}
+
+inp.addEventListener('input', e=>{
+  const v=e.target.value;
+  clrBtn.style.display = v?'flex':'none';
+  showAC(v);
+  const r=DATA.find(d=>d.equipment.toUpperCase()===v.trim().toUpperCase());
+  if(r){ render(r); acList.classList.remove('show'); }
+  else if(!v){ resultArea.innerHTML=''; initState.style.display='block'; }
+});
+
+inp.addEventListener('keydown', e=>{
+  const items=acList.querySelectorAll('.ac-item');
+  if(e.key==='ArrowDown'){ e.preventDefault(); activeIdx=Math.min(activeIdx+1,items.length-1); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); activeIdx=Math.max(activeIdx-1,-1); }
+  else if(e.key==='Enter'&&activeIdx>=0){ e.preventDefault(); pick(items[activeIdx].textContent); return; }
+  else if(e.key==='Escape'){ acList.classList.remove('show'); return; }
+  items.forEach((it,i)=>it.classList.toggle('active',i===activeIdx));
+});
+
+clrBtn.addEventListener('click',()=>{
+  inp.value=''; clrBtn.style.display='none';
+  acList.classList.remove('show');
+  resultArea.innerHTML=''; initState.style.display='block';
+  inp.focus();
+});
+
+document.addEventListener('click',e=>{ if(!e.target.closest('.search-box')) acList.classList.remove('show'); });
 </script>
 </body>
 </html>
